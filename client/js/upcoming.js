@@ -19,7 +19,7 @@ const { title, date } = PAGES[type];
 // Header
 document.title = `${title} — شريط`;
 pageTitle.textContent = title;
-document.querySelector(`nav [data-type="${type}"]`)?.classList.add("active");
+document.querySelectorAll(`nav [data-type="${type}"]`).forEach((link) => link.classList.add("active"));
 
 // Not released yet (from tomorrow), most popular first, up to 5 pages
 const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);

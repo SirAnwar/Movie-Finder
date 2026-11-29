@@ -37,7 +37,7 @@ const genresReady = fetchFromTMDB(`/genre/${type}/list`)
 // Header
 document.title = `${config.title} — شريط`;
 pageTitle.textContent = config.title;
-document.querySelector(`nav [data-type="${type}"]`)?.classList.add("active");
+document.querySelectorAll(`nav [data-type="${type}"]`).forEach((link) => link.classList.add("active"));
 
 // One numbered row: rank, poster, title, year · genres, rating, heart
 function createRow(item, rank, genres) {
