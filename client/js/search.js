@@ -1,4 +1,4 @@
-import { fetchFromTMDB } from "./api.js";
+import { fetchFromTMDB, fetchList } from "./api.js";
 import { loadMovies, renderMovies } from "./render.js";
 import "./details.js";
 import "./nav.js";
@@ -52,7 +52,7 @@ async function loadRelated(shownIds) {
         const keyword = keywords.results[0];
         if (!keyword) return;
 
-        const data = await fetchFromTMDB(`/discover/movie?with_keywords=${keyword.id}&sort_by=popularity.desc`);
+        const data = await fetchList(`/discover/movie?with_keywords=${keyword.id}&sort_by=popularity.desc`, "movie");
         const movies = data.results.filter((movie) => !shownIds.has(movie.id)).slice(0, 12);
         if (movies.length === 0) return;
 

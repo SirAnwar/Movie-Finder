@@ -1,4 +1,4 @@
-import { fetchFromTMDB } from "./api.js";
+import { fetchList } from "./api.js";
 import { renderMovies, showSkeleton, showError } from "./render.js";
 import "./details.js";
 import "./nav.js";
@@ -62,7 +62,7 @@ async function showMore(section) {
     try {
         while (section.results.length < target && section.page < section.totalPages) {
             section.page++;
-            const data = await fetchFromTMDB(`${section.path}&sort_by=${currentSort}&page=${section.page}`);
+            const data = await fetchList(`${section.path}&sort_by=${currentSort}&page=${section.page}`, "movie");
             if (version !== section.version) return;
             section.results.push(...data.results);
             section.totalPages = data.total_pages;

@@ -29,7 +29,9 @@ document.addEventListener("click", (event) => {
     if (event.target.closest(".heart")) return; // hearts are handled in favorites.js
     const card = event.target.closest("[data-id]");
     if (!card) return;
-    openDetails(card.dataset.type, card.dataset.id, card.dataset.lang);
+    // Same poster as the card the user clicked
+    const poster = card.querySelector("img")?.getAttribute("src");
+    openDetails(card.dataset.type, card.dataset.id, card.dataset.lang, poster);
 });
 
 closeDetailsButton.addEventListener("click", () => {
@@ -58,13 +60,15 @@ detailsDialog.addEventListener("close", () => {
 });
 
 // Templates
-function createMovieDetails(movie, type) {
-    const title = movie.title || movie.name;
+function createMovieDetails(movie, type, poster) {
+    const arabic = movie.title || movie.name;
     const original = movie.original_title || movie.original_name;
     const english = movie.translations.translations.find((item) => item.iso_639_1 === "en")?.data;
     const englishTitle = english?.title || english?.name;
-    const subtitle = original !== title ? original : englishTitle && englishTitle !== title ? englishTitle : "";
-    const subtitleLang = subtitle === original ? movie.original_language : "en";
+    // English on top (original if there's no English title), Arabic under it
+    const title = englishTitle || original;
+    const titleLang = englishTitle ? "en" : movie.original_language;
+    const subtitle = arabic !== title && ARABIC.test(arabic) ? arabic : "";
     const date = movie.release_date || movie.first_air_date;
     const year = date ? Number(date.slice(0, 4)).toLocaleString("ar-EG", { useGrouping: false }) : "غير معروف";
     const hours = Math.floor(movie.runtime / 60).toLocaleString("ar-EG");
@@ -84,11 +88,11 @@ function createMovieDetails(movie, type) {
     return `
         <div class="details-main">
             <div class="details-poster">
-                <img src="${getImageUrl(movie.poster_path)}" alt="${title}">
+                <img src="${poster || getImageUrl(movie.poster_path)}" alt="${title}">
             </div>
             <div class="details-info">
-                <h2 ${ARABIC.test(title) ? "" : `lang="${movie.original_language}"`}>${title}</h2>
-                ${subtitle ? `<p class="original" lang="${subtitleLang}">${subtitle}</p>` : ""}
+                <h2 lang="${titleLang}">${title}</h2>
+                ${subtitle ? `<p class="arabic-title">${subtitle}</p>` : ""}
                 ${movie.tagline ? `<p class="tagline">${movie.tagline}</p>` : ""}
                 <div class="divider" aria-hidden="true"><span></span></div>
                 <p class="meta">
@@ -145,10 +149,10 @@ function createPersonDetails(person) {
 }
 
 // Open
-async function openDetails(type, id, lang) {
+async function openDetails(type, id, lang, poster) {
     const data = await fetchFromTMDB(`/${type}/${id}?append_to_response=videos,translations,release_dates,watch/providers&include_video_language=${lang}`);
     const createDetails = type === "person" ? createPersonDetails : createMovieDetails;
-    detailsContent.innerHTML = createDetails(data, type);
+    detailsContent.innerHTML = createDetails(data, type, poster);
     if (type !== "person") {
         rememberItem(type, data);
         markSavedHearts(detailsContent);

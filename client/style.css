@@ -1579,6 +1579,10 @@ button, input {
     font-size: .6875rem;
   }
 
+  .arabic-title {
+    font-weight: 600;
+  }
+
   @media (max-width: 768px) {
     h3 {
       margin-block-start: .5rem;
@@ -1701,6 +1705,13 @@ button, input {
       margin-block-end: var(--space-2);
       font-family: var(--font-display-en);
       font-size: 1.125rem;
+      color: var(--ink-2);
+    }
+
+    .arabic-title {
+      margin-block-end: var(--space-2);
+      font-size: 1.125rem;
+      font-weight: 600;
       color: var(--ink-2);
     }
 
@@ -1891,7 +1902,8 @@ button, input {
         font-size: 1.5rem;
       }
 
-      .original {
+      .original,
+      .arabic-title {
         font-size: 1rem;
       }
     }

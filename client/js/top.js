@@ -1,13 +1,13 @@
-import { fetchFromTMDB } from "./api.js";
-import { getImageUrl, formatRating, getRatingClass, ARABIC, showSkeleton, showError } from "./render.js";
+import { fetchFromTMDB, fetchList } from "./api.js";
+import { getImageUrl, formatRating, getRatingClass, getTitles, showSkeleton, showError } from "./render.js";
 import { rememberItem, markSavedHearts } from "./favorites.js";
 import "./details.js";
 import "./nav.js";
 
 // Config
 const PAGES = {
-    movie: { title: "أفضل الأفلام", name: "title", original: "original_title", date: "release_date" },
-    tv: { title: "أفضل المسلسلات", name: "name", original: "original_name", date: "first_air_date" },
+    movie: { title: "أفضل الأفلام", date: "release_date" },
+    tv: { title: "أفضل المسلسلات", date: "first_air_date" },
 };
 // How many titles each list shows (decided in the plan)
 const LIMITS = {
@@ -41,8 +41,7 @@ document.querySelectorAll(`nav [data-type="${type}"]`).forEach((link) => link.cl
 
 // One numbered row: rank, poster, title, year · genres, rating, heart
 function createRow(item, rank, genres) {
-    const title = item[config.name];
-    const original = item[config.original];
+    const { title, titleLang, subtitle } = getTitles(item);
     const year = item[config.date]?.slice(0, 4);
     const genreNames = item.genre_ids.map((id) => genres.get(id)).filter(Boolean).slice(0, 2).join("، ");
     const meta = [year && Number(year).toLocaleString("ar-EG", { useGrouping: false }), genreNames].filter(Boolean).join(" · ");
@@ -52,8 +51,8 @@ function createRow(item, rank, genres) {
             <span class="rank">${rank.toLocaleString("ar-EG")}</span>
             <img class="rank-poster" src="${getImageUrl(item.poster_path)}" alt="">
             <div class="rank-info">
-                <h3 ${ARABIC.test(title) ? "" : `lang="${item.original_language}"`}>${title}</h3>
-                ${original !== title ? `<p class="original" lang="${item.original_language}">${original}</p>` : ""}
+                <h3 lang="${titleLang}">${title}</h3>
+                ${subtitle ? `<p class="arabic-title">${subtitle}</p>` : ""}
                 <p>${meta}</p>
             </div>
             <span class="rank-rating ${getRatingClass(item.vote_average)}">${STAR_ICON}${formatRating(item.vote_average)}</span>
@@ -69,7 +68,7 @@ async function loadPage() {
 
     const path = sort === "rated" ? `/${type}/top_rated?page=${page}` : `/discover/${type}?sort_by=vote_count.desc&page=${page}`;
     try {
-        const [data, genres] = await Promise.all([fetchFromTMDB(path), genresReady]);
+        const [data, genres] = await Promise.all([fetchList(path, type), genresReady]);
         const limit = LIMITS[type][sort];
         const rows = data.results
             .map((item, index) => ({ item, rank: (page - 1) * 20 + index + 1 }))

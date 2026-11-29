@@ -1,4 +1,4 @@
-import { fetchFromTMDB } from "./api.js";
+import { fetchList } from "./api.js";
 import { markSavedHearts, rememberItem } from "./favorites.js";
 import { createIcon } from "./icons.js";
 import { showToast } from "./toast.js";
@@ -71,10 +71,21 @@ export function formatRating(score) {
     return score.toLocaleString("ar-EG", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
-// Cards
-function createMovieCard(movie, type, mixed) {
+// English title on top (untranslated films fall back to their original title), Arabic under it
+export function getTitles(movie) {
     const title = movie.title || movie.name;
     const original = movie.original_title || movie.original_name;
+    const arabic = movie.arabic_title;
+    let titleLang = "en";
+    if (ARABIC.test(title)) titleLang = "ar";
+    else if (title === original) titleLang = movie.original_language;
+    const subtitle = arabic && arabic !== title && ARABIC.test(arabic) ? arabic : "";
+    return { title, titleLang, subtitle };
+}
+
+// Cards
+function createMovieCard(movie, type, mixed) {
+    const { title, titleLang, subtitle } = getTitles(movie);
     const date = movie.release_date || movie.first_air_date;
     const rating = formatRating(movie.vote_average);
     const ratingClass = getRatingClass(movie.vote_average);
@@ -93,8 +104,8 @@ function createMovieCard(movie, type, mixed) {
                 </button>
                 ${badge}
             </div>
-            <h3 ${ARABIC.test(title) ? "" : `lang="${movie.original_language}"`}>${title}</h3>
-            ${original !== title ? `<p class="original" lang="${movie.original_language}">${original}</p>` : ""}
+            <h3 lang="${titleLang}">${title}</h3>
+            ${subtitle ? `<p class="arabic-title">${subtitle}</p>` : ""}
             <p>${formatDate(date)}${mixed ? ` · ${TYPE_NAMES[type]}` : ""}</p>
         </article>`;
 }
@@ -184,7 +195,7 @@ export async function loadMovies(container, path, type, page = 1, maxPages = Inf
     lastLoad = { container, path, type, page, maxPages };
     const separator = path.includes("?") ? "&" : "?";
     try {
-        const data = await fetchFromTMDB(`${path}${separator}page=${page}`);
+        const data = await fetchList(`${path}${separator}page=${page}`, type);
         renderMovies(container, data.results, type, page > 1);
         if (loadMoreButton) loadMoreButton.hidden = data.page >= Math.min(data.total_pages, maxPages);
         return data;
