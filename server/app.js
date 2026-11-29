@@ -7,6 +7,9 @@ const authRoutes = require("./routes/authRoutes");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
+
+// Behind two proxies (Netlify, then Render): read the real visitor IP for the rate limits
+app.set("trust proxy", 2);
 const PORT = process.env.PORT || 3000;
 
 // Middleware
