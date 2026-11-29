@@ -4,9 +4,9 @@
   publish = "."
   functions = "netlify/functions"
 
-# Send API calls to the Express server (local now; Render URL at deploy)
+# Send API calls to the Express server on Render (same origin for the browser, so the cookie works)
 [[redirects]]
   from = "/api/*"
-  to = "http://localhost:3000/api/:splat"
+  to = "https://shareet-api.onrender.com/api/:splat"
   status = 200
   force = true
