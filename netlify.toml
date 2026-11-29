@@ -1,0 +1,12 @@
+# The frontend lives in /client, the Express API will live in /server (deployed on Render)
+[build]
+  base = "client"
+  publish = "."
+  functions = "netlify/functions"
+
+# Send API calls to the Express server on Render (same origin for the browser, so the cookie works)
+[[redirects]]
+  from = "/api/*"
+  to = "https://shareet-api.onrender.com/api/:splat"
+  status = 200
+  force = true
