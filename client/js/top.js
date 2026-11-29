@@ -6,10 +6,14 @@ import "./nav.js";
 
 // Config
 const PAGES = {
-    movie: { title: "أفضل ١٠٠ فيلم", name: "title", original: "original_title", date: "release_date" },
-    tv: { title: "أفضل ١٠٠ مسلسل", name: "name", original: "original_name", date: "first_air_date" },
+    movie: { title: "أفضل الأفلام", name: "title", original: "original_title", date: "release_date" },
+    tv: { title: "أفضل المسلسلات", name: "name", original: "original_name", date: "first_air_date" },
 };
-const MAX_PAGES = 5; // 20 per page = 100
+// How many titles each list shows (decided in the plan)
+const LIMITS = {
+    movie: { popular: 500, rated: 100 },
+    tv: { popular: 100, rated: 50 },
+};
 const STAR_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.9-6.2 3.9 1.6-7L2 9.2l7.1-.6z"/></svg>`;
 const HEART_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.6 8.4 2.4 5 6 5c2 0 3.4 1 4 2.2.6-1.2 2-2.2 4-2.2 3.6 0 5.4 3.4 4 6.7-2.5 4.7-10 9.3-10 9.3z"/></svg>`;
 
@@ -66,15 +70,20 @@ async function loadPage() {
     const path = sort === "rated" ? `/${type}/top_rated?page=${page}` : `/discover/${type}?sort_by=vote_count.desc&page=${page}`;
     try {
         const [data, genres] = await Promise.all([fetchFromTMDB(path), genresReady]);
-        const rows = data.results.map((item, index) => {
-            rememberItem(type, item);
-            return createRow(item, (page - 1) * 20 + index + 1, genres);
-        }).join("");
+        const limit = LIMITS[type][sort];
+        const rows = data.results
+            .map((item, index) => ({ item, rank: (page - 1) * 20 + index + 1 }))
+            .filter(({ rank }) => rank <= limit)
+            .map(({ item, rank }) => {
+                rememberItem(type, item);
+                return createRow(item, rank, genres);
+            })
+            .join("");
 
         if (page === 1) rankList.innerHTML = rows;
         else rankList.insertAdjacentHTML("beforeend", rows);
         markSavedHearts(rankList);
-        showMoreButton.hidden = page >= Math.min(MAX_PAGES, data.total_pages);
+        showMoreButton.hidden = page * 20 >= limit || page >= data.total_pages;
     } catch (error) {
         console.error(error);
         page--;
