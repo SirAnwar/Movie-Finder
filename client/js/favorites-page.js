@@ -20,6 +20,7 @@ function toTmdbItem(favorite) {
         id: favorite.tmdbId,
         media_type: favorite.type,
         title: favorite.title,
+        arabic_title: favorite.arabicTitle,
         original_title: favorite.originalTitle,
         original_language: favorite.originalLanguage,
         poster_path: favorite.posterPath,

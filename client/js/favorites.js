@@ -10,8 +10,11 @@ export function favoriteKey(type, id) {
 // Data of every title drawn on the page, by key, so a heart click can save it
 const pageItems = new Map();
 
+// Keep the first copy: the card's data (English title + Arabic + original poster),
+// so the details dialog (Arabic data) doesn't replace it
 export function rememberItem(type, item) {
-    pageItems.set(favoriteKey(type, item.id), item);
+    const key = favoriteKey(type, item.id);
+    if (!pageItems.has(key)) pageItems.set(key, item);
 }
 
 // Load the user's saved keys once (an empty set for guests)
@@ -110,6 +113,7 @@ async function toggleFavorite(heart) {
                 tmdbId: item.id,
                 type,
                 title: item.title || item.name,
+                arabicTitle: item.arabic_title,
                 originalTitle: item.original_title || item.original_name,
                 originalLanguage: item.original_language,
                 posterPath: item.poster_path,

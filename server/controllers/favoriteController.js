@@ -10,10 +10,10 @@ const getFavorites = async (req, res) => {
 
 // POST /api/favorites
 const addFavorite = async (req, res) => {
-    const { tmdbId, type, title, originalTitle, originalLanguage, posterPath, date, rating } = req.body;
+    const { tmdbId, type, title, arabicTitle, originalTitle, originalLanguage, posterPath, date, rating } = req.body;
     const favorite = await Favorite.create({
         user: req.userId, // from the token, never from the body
-        tmdbId, type, title, originalTitle, originalLanguage, posterPath, date, rating,
+        tmdbId, type, title, arabicTitle, originalTitle, originalLanguage, posterPath, date, rating,
     });
     res.status(201).json(favorite);
 };

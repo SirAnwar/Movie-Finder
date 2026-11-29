@@ -10,6 +10,7 @@ const favoriteSchema = new mongoose.Schema(
             enum: { values: ["movie", "tv"], message: "النوع يجب أن يكون فيلمًا أو مسلسلًا" },
         },
         title: { type: String, required: [true, "العنوان مطلوب"] },
+        arabicTitle: String,
         originalTitle: String,
         originalLanguage: String,
         posterPath: String,
